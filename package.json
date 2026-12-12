@@ -1,0 +1,63 @@
+{
+  "name": "@callirra/cli",
+  "version": "0.5.0",
+  "description": "Callirra CLI for image and video generation, prompt polishing, private assets and Constellation workflows.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "callirra": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "references",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-data.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test --import tsx test/cli.test.ts test/developer.test.ts test/workflows.test.ts",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "5.7.2"
+  },
+  "homepage": "https://callirra.com/cli",
+  "bugs": {
+    "url": "https://github.com/callirra/cli/issues"
+  },
+  "keywords": [
+    "callirra",
+    "cli",
+    "ai",
+    "image-generation",
+    "video-generation",
+    "seedance",
+    "seedance-2-5",
+    "prompt-library",
+    "prompt-recipes",
+    "gpt-image",
+    "minimax-h3",
+    "text-to-video",
+    "image-to-video",
+    "terminal",
+    "multimodal",
+    "workflow",
+    "asset-library"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/callirra/cli.git"
+  }
+}

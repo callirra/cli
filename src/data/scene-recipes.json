@@ -1,0 +1,164 @@
+{
+ "generatedAt": "2026-12-12T18:01:36.549Z",
+ "count": 6,
+ "slugs": [
+  "aurora-frozen-lake-night",
+  "aquarium-fish-drift-tank",
+  "armour-plate-transformation",
+  "cafe-window-rain-zoom",
+  "candlelit-ancient-library",
+  "beat-synced-garage-cuts"
+ ],
+ "scenes": [
+  {
+   "slug": "aurora-frozen-lake-night",
+   "title": "Aurora Over a Frozen Lake",
+   "h1": "Aurora Over a Frozen Lake",
+   "prompt": "Nothing in the frame moves except the sky. A wide static shot holds a frozen lake in the foreground and a low ridge of black spruce on the horizon; above them, green and violet aurora ribbons unfold slowly, brightening, folding over themselves and fading, while stars stay fixed. Frost crystals on the ice catch a faint blue sheen. Long-exposure look, clean blacks, no grain, no camera shake, no people, no buildings.",
+   "operation": "t2v",
+   "parameters": {
+    "resolution": "720p",
+    "duration": 8,
+    "aspect_ratio": "16:9",
+    "audio": false
+   },
+   "settings": {
+    "model": "seedance-2.5",
+    "modelLabel": "Seedance 2.5",
+    "mode": "text-to-video",
+    "resolution": "720p",
+    "duration": 8,
+    "aspectRatio": "16:9",
+    "audio": false,
+    "credits": 86
+   },
+   "refused": [],
+   "page": "https://callirra.com/seedance-prompt-library/aurora-frozen-lake-night"
+  },
+  {
+   "slug": "aquarium-fish-drift-tank",
+   "title": "Aquarium Fish Behind Glass",
+   "h1": "Aquarium Fish Behind Glass",
+   "prompt": "Inside a planted freshwater tank, a small shoal of silver and orange fish holds position against a gentle current, fins flicking, while one of them turns a slow half circle and bubbles rise in a steady chain on the right. The focus pulls from the faint reflections on the front glass to a single fish behind it and stays there. Warm light from above the tank against a dark room, deep green plants, clean water, soft bokeh, no hands, no nets, no equipment in shot.",
+   "operation": "t2v",
+   "parameters": {
+    "resolution": "720p",
+    "duration": 5,
+    "aspect_ratio": "16:9",
+    "audio": false
+   },
+   "settings": {
+    "model": "seedance-2.5",
+    "modelLabel": "Seedance 2.5",
+    "mode": "text-to-video",
+    "resolution": "720p",
+    "duration": 5,
+    "aspectRatio": "16:9",
+    "audio": false,
+    "credits": 54
+   },
+   "refused": [],
+   "page": "https://callirra.com/seedance-prompt-library/aquarium-fish-drift-tank"
+  },
+  {
+   "slug": "armour-plate-transformation",
+   "title": "Armour Plate Transformation",
+   "h1": "Armour Plate Transformation",
+   "prompt": "Shoulders first: armour plates surface through the fabric of a grey hoodie, the seams splitting along the arms as each segment rotates and locks into the next, and a chair scrapes back as the figure straightens to full height. The camera holds tight on the shoulder, then pulls back fast to take in the finished silhouette against the room. One cold work lamp overhead, hard shadow, everything else black. Audio: cloth tearing, dry mechanical clicks, one long breath.",
+   "operation": "t2v",
+   "parameters": {
+    "resolution": "720p",
+    "duration": 5,
+    "aspect_ratio": "9:16",
+    "audio": true
+   },
+   "settings": {
+    "model": "seedance-2.5",
+    "modelLabel": "Seedance 2.5",
+    "mode": "text-to-video",
+    "resolution": "720p",
+    "duration": 5,
+    "aspectRatio": "9:16",
+    "audio": true,
+    "credits": 54
+   },
+   "refused": [],
+   "page": "https://callirra.com/seedance-prompt-library/armour-plate-transformation"
+  },
+  {
+   "slug": "cafe-window-rain-zoom",
+   "title": "Cafe Window Rain Zoom",
+   "h1": "Cafe Window Rain Zoom",
+   "prompt": "Rain streams down a cafe window at night while the street outside smears into long red and violet streaks, a cyclist and a bus sliding past as soft shapes. The lens zooms in slowly on the glass until individual drops and the small reflections of the room are the whole frame. Inside stays almost black, lit only by a table lamp and the wet colour coming through the pane. 35mm, heavy bokeh, cool grade. Audio: rain on glass, muffled traffic, a cup set down.",
+   "operation": "t2v",
+   "parameters": {
+    "resolution": "480p",
+    "duration": 5,
+    "aspect_ratio": "16:9",
+    "audio": true
+   },
+   "settings": {
+    "model": "seedance-2.5",
+    "modelLabel": "Seedance 2.5",
+    "mode": "text-to-video",
+    "resolution": "480p",
+    "duration": 5,
+    "aspectRatio": "16:9",
+    "audio": true,
+    "credits": 24
+   },
+   "refused": [],
+   "page": "https://callirra.com/seedance-prompt-library/cafe-window-rain-zoom"
+  },
+  {
+   "slug": "candlelit-ancient-library",
+   "title": "The Candlelit Library",
+   "h1": "The Candlelit Library",
+   "prompt": "Keep the figure, robe and lighting exactly as in the reference image. A scholar lifts a paper volume from a low shelf and turns it toward a candle; dust drifts through the beam and the pages settle. The camera glides sideways along the aisle past carved wooden shelving, then rests on the open book. Warm candle pools against deep shadow, late night, still air. Bamboo slips, linen thread binding, wax, aged paper.",
+   "operation": "r2v",
+   "parameters": {
+    "resolution": "720p",
+    "duration": 5,
+    "aspect_ratio": "adaptive",
+    "audio": false
+   },
+   "settings": {
+    "model": "seedance-2.5",
+    "modelLabel": "Seedance 2.5",
+    "mode": "image-to-video",
+    "resolution": "720p",
+    "duration": 5,
+    "aspectRatio": "adaptive",
+    "audio": false,
+    "credits": 54
+   },
+   "refused": [],
+   "page": "https://callirra.com/seedance-prompt-library/candlelit-ancient-library"
+  },
+  {
+   "slug": "beat-synced-garage-cuts",
+   "title": "Beat-Synced Garage Cuts",
+   "h1": "Beat-Synced Garage Cuts",
+   "prompt": "One dancer in a concrete parking garage holds the same spot while the edit cuts on every kick drum: jacket changes, angle changes, hair changes, body never leaves frame. The camera never moves, locked at chest height and centred. One caged work lamp on a pillar throws a long shadow forward, floor dark, no fill. Cold industrial grade, slight grain. Audio: a four-on-the-floor kick with a hat on the offbeat.",
+   "operation": "t2v",
+   "parameters": {
+    "resolution": "720p",
+    "duration": 8,
+    "aspect_ratio": "1:1",
+    "audio": true
+   },
+   "settings": {
+    "model": "seedance-2.5",
+    "modelLabel": "Seedance 2.5",
+    "mode": "text-to-video",
+    "resolution": "720p",
+    "duration": 8,
+    "aspectRatio": "1:1",
+    "audio": true,
+    "credits": 86
+   },
+   "refused": [],
+   "page": "https://callirra.com/seedance-prompt-library/beat-synced-garage-cuts"
+  }
+ ]
+}
