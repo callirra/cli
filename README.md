@@ -184,6 +184,10 @@ Commands write a single JSON value to stdout, except help and version. `--json` 
 * `--timeout` bounds waits in seconds (default 900, maximum 3600). `--interval` sets polling seconds (default 2). A wait preserves the final job or run in stdout. Exit 1 signals failure, cancellation or expiry. Exit 2 signals a state requiring attention, such as pending payment, a partial workflow or an uncertain submission.
 * Request errors are JSON on stderr with exit 1. Check `error.code`, `param`, `request_id` and `retry_after` when present. For additional documented routes, use `request GET /v1/path` or an explicit HTTP method with `--body-file`.
 
+For `429 concurrency_limit`, wait for current jobs to finish before submitting again. `active` and `limit` may show the number of occupied slots and your account limit. If a batch's `required` count exceeds that limit, reduce the number of shots. A retry time may be absent. For `429 rate_limit_exceeded`, slow down requests and honor `retry_after` when supplied.
+
+`moderation_unavailable` means the content check could not finish. `billing_sync_unavailable` means your credit balance could not be verified. Check existing tasks before trying again later. The CLI never automatically repeats a paid submission.
+
 ## Offline resources and development
 
 ```sh

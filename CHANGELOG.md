@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- Report generation concurrency, request rate limits and temporary check failures separately. Include available counts in stderr and keep paid submissions single-attempt.
+
 ## 0.5.0
 
 - Discover account-specific models and operations, or inspect the bundled public catalog offline.

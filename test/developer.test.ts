@@ -94,7 +94,7 @@ describe('composable developer commands', () => {
         ]);
         assert.equal(process.exitCode, 1);
         assert.deepEqual(JSON.parse(out.lines[0]!).error, {
-          message: 'Already accepted [REDACTED]',
+          message: 'This image request was already accepted. Check the existing job or your assets.',
           status: 409,
           code: 'image_request_exists',
           request_id: 'durable-owner-request',

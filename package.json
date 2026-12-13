@@ -1,6 +1,6 @@
 {
   "name": "@callirra/cli",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Callirra CLI for image and video generation, prompt polishing, private assets and Constellation workflows.",
   "license": "MIT",
   "type": "module",

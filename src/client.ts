@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { CallirraError, cleanTaskErrors, publicId } from './errors.js';
 import type {
   Asset,
   AssetChange,
@@ -32,11 +33,23 @@ import type {
   WorkflowRun,
   WorkflowRunRequest,
 } from './types.js';
+export { CallirraError } from './errors.js';
 export * from './types.js';
 
 export const DEFAULT_API_BASE = 'https://api.callirra.com';
 export const KEY_PREFIX = 'sk-cal-';
 const STORYBOARD_PATH = '/v1/templates/storyboard/compose';
+
+// Transport errors can contain a signed URL. Keep abort semantics and avoid
+// forwarding diagnostics through CLI stderr or the agent's tool output.
+async function fetchOnce(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    init.signal?.throwIfAborted();
+    throw new Error('Connection interrupted');
+  }
+}
 
 // JSON-based callers also use the SDK. Reject unknown controls before a paid
 // request so generation cannot silently diverge from its quote.
@@ -57,24 +70,6 @@ function checkMediaFields(input: ImageRequest | VideoRequest, fields: Set<string
   if (fields === imageFields && input.output_format !== undefined &&
       !['png', 'jpeg', 'webp'].includes(input.output_format)) {
     throw new Error('Choose png, jpeg or webp for image output.');
-  }
-}
-
-export class CallirraError extends Error {
-  override readonly name = 'CallirraError';
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly code?: string,
-    readonly requestId?: string,
-    readonly jobId?: string,
-    readonly statusUrl?: string,
-    readonly param?: string,
-    readonly failureReason?: string,
-    readonly failureSubject?: string,
-    readonly retryAfter?: string,
-  ) {
-    super(message);
   }
 }
 
@@ -169,7 +164,7 @@ export class CallirraClient {
       throw new Error('API path must be a relative path starting with one slash.');
     const timeout = AbortSignal.timeout(pathname === STORYBOARD_PATH ? this.storyboardTimeoutMs : this.timeoutMs);
     const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-    const res = await fetch(`${this.apiBase}${pathname}`, {
+    const res = await fetchOnce(`${this.apiBase}${pathname}`, {
       ...init,
       redirect: 'error',
       signal,
@@ -180,26 +175,16 @@ export class CallirraClient {
         return headers;
       })(),
     });
+    if (!res.ok) throw await CallirraError.fromResponse(res, this.apiKey);
     const text = await res.text();
     let json: unknown = null;
     try {
       json = text ? JSON.parse(text) : null;
     } catch {
-      if (res.ok) throw new CallirraError('Expected a JSON response from Callirra.', res.status, 'invalid_response');
+      throw new CallirraError('Expected a JSON response from Callirra.', res.status, 'invalid_response');
     }
-    const clean = (value: unknown) => typeof value === 'string'
-      ? redactSecrets(this.apiKey ? value.split(this.apiKey).join('[REDACTED]') : value)
-      : undefined;
-    const requestId = clean(res.headers.get('x-request-id'));
-    if (!res.ok) {
-      const error = (json as { error?: Record<string, unknown> } | null)?.error;
-      throw new CallirraError(
-        clean(error?.message) || `Request failed (${res.status})`,
-        res.status, clean(error?.code), clean(error?.request_id) ?? requestId,
-        clean(error?.job_id), clean(error?.status_url), clean(error?.param),
-        clean(error?.failure_reason), clean(error?.failure_subject), clean(res.headers.get('retry-after')),
-      );
-    }
+    cleanTaskErrors(json, pathname);
+    const requestId = publicId(res.headers.get('x-request-id'), this.apiKey);
     if (requestId && pathname === '/v1/images/generations' && json && typeof json === 'object' && !('request_id' in json))
       Object.assign(json, { request_id: requestId });
     return json as T;
@@ -540,12 +525,11 @@ export class CallirraClient {
   ): AsyncGenerator<PolishRun> {
     const deadline = AbortSignal.timeout(this.timeoutMs);
     const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
-    const response = await fetch(
+    const response = await fetchOnce(
       `${this.apiBase}/v1/polish/runs/${encodeURIComponent(id)}/events`,
       { headers: { authorization: `Bearer ${this.apiKey}`, accept: 'text/event-stream' }, signal },
     );
-    if (!response.ok)
-      throw new CallirraError(`Run events failed (${response.status}).`, response.status);
+    if (!response.ok) throw await CallirraError.fromResponse(response, this.apiKey);
     if (!response.body) throw new Error('Run events response has no body.');
     const reader = response.body.getReader(),
       decoder = new TextDecoder();
@@ -564,7 +548,13 @@ export class CallirraClient {
             .map((line) => line.slice(5).trimStart())
             .join('\n');
           if (!data || data === '[DONE]') continue;
-          const snapshot = JSON.parse(data) as { run?: PolishRun };
+          let snapshot: { run?: PolishRun };
+          try {
+            snapshot = JSON.parse(data);
+          } catch {
+            throw new CallirraError('Invalid task update. Check the existing run.', response.status, 'invalid_response');
+          }
+          cleanTaskErrors(snapshot, '/v1/polish/runs');
           if (snapshot.run) yield snapshot.run;
         }
         if (done) break;
@@ -576,13 +566,11 @@ export class CallirraClient {
   }
 
   async downloadVideo(id: string, outPath: string): Promise<void> {
-    const res = await fetch(`${this.apiBase}/v1/videos/${encodeURIComponent(id)}/content`, {
+    const res = await fetchOnce(`${this.apiBase}/v1/videos/${encodeURIComponent(id)}/content`, {
       headers: { authorization: `Bearer ${this.apiKey}` },
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    if (!res.ok) {
-      throw new Error(`Failed to download video (${res.status})`);
-    }
+    if (!res.ok) throw await CallirraError.fromResponse(res, this.apiKey);
     const buffer = Buffer.from(await res.arrayBuffer());
     await mkdir(path.dirname(outPath), { recursive: true });
     await writeFile(outPath, buffer);
@@ -596,7 +584,7 @@ export class CallirraClient {
 
   /** Download a remote image (signed URL) to a local path. */
   async downloadImage(url: string, outPath: string): Promise<void> {
-    const res = await fetch(url, { signal: AbortSignal.timeout(this.timeoutMs) });
+    const res = await fetchOnce(url, { signal: AbortSignal.timeout(this.timeoutMs) });
     if (!res.ok) {
       throw new Error(`Failed to download image (${res.status})`);
     }

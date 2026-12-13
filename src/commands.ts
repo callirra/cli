@@ -79,6 +79,8 @@ Developer API:
   Waits use --timeout 900 (1–3600 seconds) and --interval 2 (up to 60 seconds).
   Exit 1 indicates a failure. Exit 2 indicates a wait that needs attention.
   Paid submissions are sent once. Use task IDs to recover interrupted requests.
+  concurrency_limit: wait for running jobs to finish before submitting again.
+  rate_limit_exceeded: slow down and honor retry_after when provided.
   Image replay 409: use images get <job_id> or images list --request-id <request_id>.
   Set CALLIRRA_API_KEY and optionally CALLIRRA_API_BASE (default https://api.callirra.com).
   --api-key and --api-base override these settings for one command.
@@ -200,7 +202,8 @@ async function submitted<T>(id: string, resume: string, action: () => Promise<T>
   try {
     return await action();
   } catch (error) {
-    const message = `Submitted ${id}. ${error instanceof Error ? error.message : String(error)}. Resume with callirra ${resume} ${id}.`;
+    const reason = error instanceof Error ? error.message : String(error);
+    const message = `Submitted ${id}. ${reason.replace(/\.$/, '')}. Resume with callirra ${resume} ${id}.`;
     if (error instanceof CallirraError) {
       error.message = message;
       throw error;
@@ -904,19 +907,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       JSON.stringify({
         error: {
           message: redactSecrets(error instanceof Error ? error.message : String(error)),
-          ...(error instanceof CallirraError
-            ? {
-                status: error.status,
-                code: error.code,
-                request_id: error.requestId,
-                job_id: error.jobId,
-                status_url: error.statusUrl,
-                param: error.param,
-                failure_reason: error.failureReason,
-                failure_subject: error.failureSubject,
-                retry_after: error.retryAfter,
-              }
-            : {}),
+          ...(error instanceof CallirraError ? error.details() : {}),
         },
       }),
     );

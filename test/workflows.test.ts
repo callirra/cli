@@ -361,13 +361,55 @@ it('reports actionable errors with safe fields and retry timing', async () => {
   await main(['balance', '--api-base', apiBase, '--api-key', 'sk-cal-fixture']);
   assert.equal(process.exitCode, 1);
   assert.deepEqual(JSON.parse(errors[0]!).error, {
-    message: 'Busy [REDACTED]',
+    message: 'Too many requests. Slow down and follow Retry-After when provided.',
     param: 'model',
     code: 'rate_limit_exceeded',
     status: 429,
     request_id: 'r',
     retry_after: '3',
   });
+});
+
+it('reports occupied generation slots without a retry timer or another paid POST', async () => {
+  const errors: string[] = [];
+  mock.method(console, 'error', (line: string) => errors.push(line));
+  const methods: string[] = [];
+  intercept((_path, init) => {
+    methods.push(init.method!);
+    return Response.json({
+      error: {
+        code: 'concurrency_limit', message: 'private text', param: 'concurrency',
+        active: 2, limit: 2, request_id: 'r', extra: 'private',
+      },
+    }, { status: 429 });
+  });
+  await main(['gen', 'video', 'A tram', '--model', 'seedance-2.5', '--wait',
+    '--api-base', apiBase, '--api-key', 'sk-cal-fixture']);
+  assert.equal(process.exitCode, 1);
+  assert.deepEqual(methods, ['POST']);
+  assert.deepEqual(JSON.parse(errors[0]!).error, {
+    status: 429, code: 'concurrency_limit', param: 'concurrency', active: 2, limit: 2, request_id: 'r',
+    message: 'Generation concurrency limit reached (2/2). Wait for a job to finish before submitting again.',
+  });
+});
+
+it('reports a temporary check failure after acceptance with the resume command', async () => {
+  const errors: string[] = [];
+  mock.method(console, 'error', (line: string) => errors.push(line));
+  const methods: string[] = [];
+  intercept((_path, init) => {
+    methods.push(init.method ?? 'GET');
+    if (init.method === 'POST') return Response.json({ job: { id: 'v1', status: 'queued' } });
+    return Response.json({ error: { code: 'moderation_unavailable', message: 'private' } }, { status: 503 });
+  });
+  await main(['gen', 'video', 'A tram', '--model', 'seedance-2.5', '--wait',
+    '--api-base', apiBase, '--api-key', 'sk-cal-fixture']);
+  assert.equal(process.exitCode, 1);
+  assert.deepEqual(methods, ['POST', 'GET']);
+  const { error } = JSON.parse(errors[0]!);
+  assert.equal(error.code, 'moderation_unavailable');
+  assert.match(error.message, /content check.*callirra task v1/);
+  assert.doesNotMatch(error.message, /private/);
 });
 
 it('routes every bundled operation to its declared media endpoint with its published parameter names', async () => {
