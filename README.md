@@ -1,6 +1,6 @@
 # @callirra/cli
 
-Use **Callirra** from a terminal to quote and generate images and video, polish prompts, manage private assets and run Constellation workflows. The CLI writes JSON for scripts and can save binary outputs directly to disk.
+Use **Callirra** from a terminal to quote and generate images and video, manage private assets and run Constellation workflows. The CLI writes JSON for scripts and can save binary outputs directly to disk.
 
 [Callirra](https://callirra.com/) · [CLI guide](https://callirra.com/cli) · [Developer API](https://callirra.com/docs/developer-api) · [API keys](https://callirra.com/settings/apikeys) · [Credit calculator](https://callirra.com/credit-costs)
 
@@ -19,7 +19,7 @@ callirra models --offline --category tool
 
 `npm ci` builds the executable. To work without a global link, replace `callirra` with `node dist/index.js` from the checkout. After a source update, run `npm ci` again.
 
-Browse the [model and operation index](references/models.md) or read the [machine-readable parameter schemas](references/models.json). The offline catalog covers multiple account configurations. The authenticated catalog determines what you can use today.
+Browse the [model and operation index](references/models.md) or read the [machine-readable parameter schemas](references/models.json). The offline catalog includes 26 image models, 39 video models and 8 media tools. The authenticated catalog determines what you can use today.
 
 ## Connect your account
 
@@ -55,13 +55,33 @@ Save this UTF-8 JSON object as `image.json`.
 callirra quote image --body-file image.json
 ```
 
-Review the total `credits`. Quotes create no jobs. Generation spends account credits. To proceed, reuse the same file and give each new image request a unique caller key.
+Review the total `credits`. Quotes create no jobs. Generation uses a daily image task when eligible. Otherwise it spends credits. Give each new image request a unique caller key.
+
+### Keep an image request within the daily allowance
+
+If the quote returns `uses_daily_free_image: true`, this command requires a free task. Omit `--expected-free-image` only if you approve spending the quoted credits.
 
 ```sh
-callirra gen image --body-file image.json --request-id tram-poster-001 --out poster.png
+callirra gen image --body-file image.json --expected-free-image --request-id tram-poster-001 --out poster.png
 ```
 
-Save this second object as `video.json`.
+The flag sets `"expected_free_image": true` at the top level. A quote does not reserve a task. If another job uses the last free slot, the API returns `409 daily_free_images_changed`. Request a new quote and review the cost before proceeding.
+
+### Compare five-second text shots
+
+Choose one of the 183 operations in the bundled catalog. These five models require an active [Starter plan or higher](https://callirra.com/pricing). Each example uses one 16:9 video, the default sound setting and no references.
+
+| Model | API ID | Available duration | Requested size | Example credits |
+| --- | --- | --- | --- | ---: |
+| [Seedance 2.5](https://callirra.com/seedance2.5) | `seedance-2.5` | 4–30 s | 720p | 54 |
+| [Kling 4.5 Preview](https://callirra.com/kling-4-5-preview) | `kling-4.5-preview` | 3–45 s | 480p / 1080p | 13 / 50 |
+| [PixVerse V7](https://callirra.com/pixverse-v7) | `pixverse-v7` | 3–60 s | 480p / 720p / 1080p / 2K | 7 / 14 / 28 / 53 |
+| [MAGI-2](https://callirra.com/magi-2) | `magi-2` | 4–30 s | 1080p | 20 |
+| [Vidu Q4 Preview](https://callirra.com/vidu-q4) | `vidu-q4` | 5, 10 or 15 s | 720p / 1080p / 2K | 23 / 26 / 41 |
+
+These are offline estimates. Callirra rounds the total once per job, including any applicable charges for references. Check the [current rate card](https://callirra.com/credit-costs) and request a fresh quote for the exact settings before spending credits.
+
+Use the following Seedance request as `video.json`.
 
 ```json
 {
@@ -119,33 +139,6 @@ The CLI sends each submission once. A timeout can leave the job running. Check t
 * Replaying an accepted request with the same settings and key returns HTTP 409 `image_request_exists` with a durable `request_id`. If the response includes `job_id`, run `callirra images get <job_id>`. You can also use `callirra images list --request-id <durable_request_id>`. The listing filter takes the ID from the API. A changed body with the same key produces `image_idempotency_conflict`.
 * A request may have no job row. Inspect `assets list` and `usage` before starting a new job. For video, check `videos` and `task <id>`.
 
-## Prompt polishing
-
-```sh
-callirra models polish
-callirra polish allowance
-callirra polish quote --body-file draft.json
-```
-
-For `draft.json`, replace the model placeholder with an available ID from `models polish`.
-
-```json
-{
-  "modelId": "REPLACE_WITH_POLISH_MODEL_ID",
-  "action": "refine",
-  "context": { "kind": "image", "model": "seedream-5-5", "mode": "t2i", "prompt": "A tram at dusk" }
-}
-```
-
-Copy the draft to `approved.json` and add `expectedCredits` and `expectedPaidCredits` from the quote's `credits` and `paidCredits`. A polished prompt is an editable draft. Media generation is a separate step.
-
-```sh
-callirra polish create --body-file approved.json --request-id draft-001 --wait
-callirra runs pending
-```
-
-Use `runs get|wait|events|cancel <id>` to follow or cancel the original run.
-
 ## Assets, collections and Constellation
 
 ```sh
@@ -179,7 +172,8 @@ Use `workflows list|get|update|delete` for projects, `runs|status|wait|cancel` f
 
 Commands write a single JSON value to stdout, except help and version. `--json` selects compact output. Keep responses private because they may contain prompts and signed URLs.
 
-* Quotes, prompt-polish and workflow amounts, image `credits_consumed` and job `creditsConsumed` use credits directly.
+* Quotes, workflow amounts, image `credits_consumed` and job `creditsConsumed` use credits directly.
+* An active subscription includes daily image tasks. Check `daily_free_images.remaining` in the balance or image quote. A free quote has `uses_daily_free_image: true` and `credits: 0`. Confirm the current quote before each submission.
 * Divide balance `credits` and `available`, usage `cost_credits` and video `credits_reserved` by 100. A reservation can differ from the final charge.
 * `--timeout` bounds waits in seconds (default 900, maximum 3600). `--interval` sets polling seconds (default 2). A wait preserves the final job or run in stdout. Exit 1 signals failure, cancellation or expiry. Exit 2 signals a state requiring attention, such as pending payment, a partial workflow or an uncertain submission.
 * Request errors are JSON on stderr with exit 1. Check `error.code`, `param`, `request_id` and `retry_after` when present. For additional documented routes, use `request GET /v1/path` or an explicit HTTP method with `--body-file`.

@@ -135,14 +135,32 @@ describe('composable developer commands', () => {
       { client, stdout: () => {} },
     );
   });
-  it('exposes the dedicated prompt polish catalog', async () => {
-    const out = output();
-    mock.method(globalThis, 'fetch', async (url: string) => {
-      assert.equal(url, 'https://api.callirra.com/v1/polish/catalog');
-      return Response.json({ models: [] });
+  it('guards a free image quote through either CLI input and reports quota changes safely', async () => {
+    let requests = 0;
+    const settings = { model: 'nano-banana-3', prompt: 'Ferry' };
+    mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+      requests++;
+      assert.equal(url, 'https://api.callirra.com/v1/images/generations');
+      assert.deepEqual(JSON.parse(String(init.body)), { ...settings, expected_free_image: true });
+      return Response.json(
+        { error: { code: 'daily_free_images_changed', message: 'private detail' } },
+        { status: 409 },
+      );
     });
-    await runCli(['--json', 'models', 'polish'], { client, stdout: out.write });
-    assert.deepEqual(JSON.parse(out.lines[0]!), { models: [] });
+    for (const args of [
+      ['--body', JSON.stringify(settings), '--expected-free-image'],
+      ['--body', JSON.stringify({ ...settings, expected_free_image: true })],
+    ]) {
+      await assert.rejects(
+        runCli(['gen', 'image', ...args], { client }),
+        /Refresh the quote before spending credits/,
+      );
+    }
+    await assert.rejects(
+      runCli(['gen', 'video', '--expected-free-image'], { client }),
+      /gen image only/,
+    );
+    assert.equal(requests, 2);
   });
   it('overrides nested catalog settings in place for both quote and submission', async () => {
     const body = {model:'seedance-2.5', prompt:'Ferry', parameters:{duration:4,audio:false,resolution:'480p'}};
@@ -209,8 +227,8 @@ describe('composable developer commands', () => {
     await assert.rejects(
       runCli(
         [
-          'polish',
-          'create',
+          'gen',
+          'video',
           '--body',
           '{"prompt":"A train at sunset"}',
           '--request-id',
@@ -232,8 +250,9 @@ describe('composable developer commands', () => {
       requests++;
       return Response.json({});
     });
-    for (const cmd of ['chat', 'sessions', 'audio', 'movies', 'stories', 'prompt'])
+    for (const cmd of ['chat', 'sessions', 'audio', 'movies', 'stories', 'prompt', 'polish', 'runs'])
       await assert.rejects(runCli([cmd, 'list'], { client }));
+    await assert.rejects(runCli(['models', 'polish'], { client }), /Usage: models/);
     assert.equal(requests, 0);
   });
   it('reports offline doctor configuration without a key or network request', async () => {

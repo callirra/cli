@@ -34,12 +34,17 @@ export interface CapabilityCatalog extends JsonObject {
   version: string;
   authentication: 'api_key';
   models: string;
-  polish: { catalog: string; price: string; create: string; allowance: string };
   images: { create: string; quote: string };
   videos: { create: string; quote: string };
 }
 export type GenerationParameters = Record<string, string | number | boolean | string[]>;
-export interface GenerationQuote { operation: string; credits: number; model?: string; }
+export interface GenerationQuote {
+  operation: string;
+  credits: number;
+  model?: string;
+  uses_daily_free_image?: boolean;
+  daily_free_images?: { limit: number; used: number; remaining: number; resets_at: string };
+}
 export interface VideoRequest {
     model: string;
     prompt?: string | undefined;
@@ -106,6 +111,8 @@ export interface ImageRequest {
   /** Same reference source rules as image_input. */
   reference_images?: string[] | undefined;
   google_search?: boolean | undefined;
+  /** Reject the request if the quoted free task is no longer available. */
+  expected_free_image?: boolean | undefined;
 }
 export interface ImageResponse {
   created?: number;
@@ -114,70 +121,6 @@ export interface ImageResponse {
   credits_consumed?: number;
   data?: Array<{ url?: string; b64_json?: string; preview_url?: string }>;
   [field: string]: unknown;
-}
-export interface PolishAttachment {
-  id: string;
-  role?: string | undefined;
-  mediaType?: MediaType | undefined;
-  metadataOnly?: boolean | undefined;
-}
-export interface PolishContext {
-  kind: MediaType;
-  model: string;
-  mode: string;
-  prompt: string;
-  settings?: JsonObject | undefined;
-  assets?: PolishAttachment[] | undefined;
-  referenceUrls?: string[] | undefined;
-}
-export interface PolishDraft {
-  modelId: string;
-  action: 'refine' | 'adapt';
-  context: PolishContext;
-  instruction?: string | undefined;
-  locale?: Locale | undefined;
-}
-export interface PolishRequest extends PolishDraft {
-  requestId: string;
-  expectedCredits?: number | undefined;
-  expectedPaidCredits?: number | undefined;
-}
-export interface PolishRun {
-  id: string;
-  requestId: string;
-  sessionId: string;
-  action: string;
-  modelId: string;
-  status: string;
-  generationComplete: boolean;
-  billingStatus: string;
-  reply?: string;
-  proposal?: { prompt: string; changes: string[]; explanation: string };
-  mediaAnalysis?: string;
-  errorCode?: string;
-  streaming?: boolean;
-  billingMode?: string;
-  creditsQuoted?: number;
-  allowanceCredits?: number;
-  paidCredits?: number;
-  creditsCharged?: number;
-  creditsRequired?: number;
-  createdAt: string;
-  updatedAt: string;
-}
-export interface PolishAllowance {
-  day: string;
-  plan: string;
-  limitCredits: number;
-  usedCredits: number;
-  remainingCredits: number;
-  resetsAt: string;
-}
-export interface PolishQuote {
-  credits: number;
-  quota: PolishAllowance;
-  allowanceCredits: number;
-  paidCredits: number;
 }
 export type ImageJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
 export interface ImageJob {

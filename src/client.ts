@@ -7,9 +7,6 @@ import type {
   AssetCollection,
   AssetCreate,
   AssetQuery,
-  PolishAllowance,
-  PolishQuote,
-  PolishRun,
   CapabilityCatalog,
   VideoRequest,
   GenerationQuote,
@@ -21,8 +18,6 @@ import type {
   MediaReference,
   ModelView,
   PageQuery,
-  PolishDraft,
-  PolishRequest,
   WaitOptions,
   WorkflowGraph,
   WorkflowCatalog,
@@ -56,7 +51,7 @@ async function fetchOnce(url: string, init: RequestInit): Promise<Response> {
 const imageFields = new Set<string>([
   'model', 'prompt', 'operation', 'parameters', 'image_asset_ids', 'scene', 'studio', 'n',
   'size', 'resolution', 'quality', 'aspect_ratio', 'image_input', 'reference_images',
-  'google_search', 'output_format',
+  'google_search', 'output_format', 'expected_free_image',
 ] satisfies (keyof ImageRequest)[]);
 const videoFields = new Set<string>([
   'model', 'prompt', 'operation', 'parameters', 'mode', 'resolution', 'duration', 'duration_seconds',
@@ -202,7 +197,7 @@ export class CallirraClient {
     return this.request('/v1/models');
   }
 
-  getBalance(): Promise<{ credits: string; available: string }> {
+  getBalance(): Promise<{ credits: string; available: string; daily_free_images?: GenerationQuote['daily_free_images'] }> {
     return this.request('/v1/balance');
   }
 
@@ -340,28 +335,6 @@ export class CallirraClient {
   getCapabilities(): Promise<CapabilityCatalog> {
     return this.request('/v1/capabilities');
   }
-  getPolishCatalog(): Promise<{ models: { id: string; name: string; available: boolean; credits: number }[]; defaultModelId: string }> {
-    return this.request('/v1/polish/catalog');
-  }
-  getPolishRun(id: string): Promise<{ run: PolishRun }> {
-    return this.request(`/v1/polish/runs/${encodeURIComponent(id)}`);
-  }
-  cancelPolishRun(id: string): Promise<{ run: PolishRun }> {
-    return this.post(`/v1/polish/runs/${encodeURIComponent(id)}/cancel`, {});
-  }
-  getPolishAllowance(): Promise<{ quota: PolishAllowance }> {
-    return this.request('/v1/polish/allowance');
-  }
-  quotePolish(input: PolishDraft): Promise<PolishQuote> {
-    return this.post('/v1/polish/price', input);
-  }
-  polishPrompt(input: PolishRequest): Promise<{ run: PolishRun }> {
-    return this.post('/v1/polish', input);
-  }
-  getPendingPolishBilling(): Promise<{ runs: PolishRun[] }> {
-    return this.request('/v1/polish/pending-billing');
-  }
-
   listAssets(
     options: AssetQuery = {},
   ): Promise<{ assets: Asset[]; total: number; next_cursor: string | null }> {
@@ -487,22 +460,6 @@ export class CallirraClient {
     }
   }
 
-  async waitForPolishRun(id: string, settings: WaitOptions = {}): Promise<PolishRun> {
-    const options = waitSettings(settings);
-    for (;;) {
-      const { run } = await this.request<{ run: PolishRun }>(
-        `/v1/polish/runs/${encodeURIComponent(id)}`,
-        { signal: options.signal },
-      );
-      if (
-        ['completed', 'failed', 'cancelled', 'expired'].includes(run.status) ||
-        run.status === 'generated' || ['awaiting_payment', 'receipt_pending'].includes(run.billingStatus)
-      )
-        return run;
-      await pause(options.intervalMs, options.signal);
-    }
-  }
-
   async waitForWorkflowRun(id: string, settings: WaitOptions = {}): Promise<WorkflowRun> {
     const options = waitSettings(settings);
     for (;;) {
@@ -515,53 +472,6 @@ export class CallirraClient {
       )
         return run;
       await pause(options.intervalMs, options.signal);
-    }
-  }
-
-  /** Follow durable run snapshots. Closing/aborting the reader never resubmits a job. */
-  async *polishRunEvents(
-    id: string,
-    options: { signal?: AbortSignal | undefined } = {},
-  ): AsyncGenerator<PolishRun> {
-    const deadline = AbortSignal.timeout(this.timeoutMs);
-    const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
-    const response = await fetchOnce(
-      `${this.apiBase}/v1/polish/runs/${encodeURIComponent(id)}/events`,
-      { headers: { authorization: `Bearer ${this.apiKey}`, accept: 'text/event-stream' }, signal },
-    );
-    if (!response.ok) throw await CallirraError.fromResponse(response, this.apiKey);
-    if (!response.body) throw new Error('Run events response has no body.');
-    const reader = response.body.getReader(),
-      decoder = new TextDecoder();
-    let pending = '';
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        pending = (pending + decoder.decode(value, { stream: !done })).replace(/\r\n/g, '\n');
-        let end: number;
-        while ((end = pending.indexOf('\n\n')) >= 0) {
-          const event = pending.slice(0, end);
-          pending = pending.slice(end + 2);
-          const data = event
-            .split('\n')
-            .filter((line) => line.startsWith('data:'))
-            .map((line) => line.slice(5).trimStart())
-            .join('\n');
-          if (!data || data === '[DONE]') continue;
-          let snapshot: { run?: PolishRun };
-          try {
-            snapshot = JSON.parse(data);
-          } catch {
-            throw new CallirraError('Invalid task update. Check the existing run.', response.status, 'invalid_response');
-          }
-          cleanTaskErrors(snapshot, '/v1/polish/runs');
-          if (snapshot.run) yield snapshot.run;
-        }
-        if (done) break;
-      }
-    } finally {
-      await reader.cancel().catch(() => {});
-      reader.releaseLock();
     }
   }
 

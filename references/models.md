@@ -37,7 +37,7 @@ Use the model ID as `model`, an operation key as `operation` and its options und
 | Seedream 4.0 | `seedream-4.0` | `t2i`, `i2i` | image |
 | Seedream 5.0 Pro | `seedream-5-pro` | `t2i`, `i2i` | image |
 
-## Video (36)
+## Video (39)
 
 | Model | ID | Operations | Endpoint |
 | --- | --- | --- | --- |
@@ -77,6 +77,9 @@ Use the model ID as `model`, an operation key as `operation` and its options und
 | Vidu Q4 Preview | `vidu-q4` | `t2v`, `r2v`, `i2v` | video |
 | Wan 2.5 | `wan-2.5` | `t2v`, `i2v` | video |
 | Wan 2.6 | `wan-2.6` | `t2v`, `i2v` | video |
+| Kling 4.5 Preview | `kling-4.5-preview` | `t2v`, `f2v` | video |
+| PixVerse V7 | `pixverse-v7` | `t2v`, `r2v`, `i2v` | video |
+| MAGI-2 | `magi-2` | `t2v`, `r2v`, `f2v` | video |
 
 ## Media tools (8)
 

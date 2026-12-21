@@ -9,8 +9,6 @@ import { CallirraClient, CallirraError, DEFAULT_API_BASE, redactSecrets } from '
 import type {
   ImageRequest,
   ImageJobStatus,
-  PolishDraft,
-  PolishRequest,
   WorkflowGraph,
   WorkflowPlan,
   WorkflowPlanRequest,
@@ -18,21 +16,15 @@ import type {
 } from './client.js';
 import { CliError, CONFIG_FILE, resolveApiKey, saveApiKey } from './config.js';
 
-const HELP = `Callirra CLI — images, video, prompt polishing, assets and workflows
+const HELP = `Callirra CLI — images, video, assets and workflows
 Usage: callirra [--json] <command> [options]
 
 Discovery/account:
   doctor [--offline]                     Check configuration and API key access
   capabilities                           Discover API operations and restrictions
   models [--offline] [--category image|video|tool] [--model ID] [--operation KEY]
-  models polish                          List prompt polishing models
   balance | whoami | usage [--limit 20]   Read balances and usage in hundredths of a credit
   setup-api-key <key>                    Store a key in ~/.config/callirra/api_key
-
-Prompt polishing:
-  runs get|wait|cancel|events <id> | runs pending
-  polish allowance | polish quote --body-file draft.json
-  polish create --body-file approved.json [--request-id ID] [--wait]
 
 Media generation:
   quote image|video --body-file settings.json     Preview generation cost in credits
@@ -40,6 +32,7 @@ Media generation:
   gen image <prompt> --model <id> [--operation t2i] [--out image.png] [--request-id key]
   gen video <prompt> --model <id> [--duration 8] [--wait] [--out video.mp4]
   Use --parameters '<JSON object>' to pass operation parameters with --model.
+  Use --expected-free-image on gen image to require a daily free task.
   Image references: --image-input URL, --reference URL,... or --image-asset-ids ID,...
   Video references: --frame-image, --input-images, --input-videos, --audio-input
   and --input-reference accept comma-separated URLs. Use --generate-audio for sound.
@@ -146,6 +139,7 @@ const booleans = [
   'favorite',
   'full',
   'generate-audio',
+  'expected-free-image',
   'camera-fixed',
   'return-last-frame',
   'google-search',
@@ -325,6 +319,8 @@ export async function runCli(
   const options = parsed.values as Options,
     [command, action, third, ...remaining] = parsed.positionals;
   if (options.wait) waitOptions(options);
+  if (options['expected-free-image'] !== undefined && (command !== 'gen' || action !== 'image'))
+    throw new CliError('Use --expected-free-image with gen image only.');
   if (str(options, 'out') && !options.wait && command === 'gen' && action === 'video') {
     throw new CliError('--out requires --wait for asynchronous generation.');
   }
@@ -439,13 +435,7 @@ export async function runCli(
   if (options.offline && (command !== 'models' || action))
     throw new CliError('This command requires the API. Remove --offline to continue.');
   if (command === 'models') {
-    if (action && action !== 'polish') throw new CliError('Usage: models [polish].');
-    if (action === 'polish') {
-      if (options.model || options.operation || options.category)
-        throw new CliError('Use models polish without media filters.');
-      emit(await (await client()).getPolishCatalog());
-      return;
-    }
+    if (action) throw new CliError('Usage: models [--category image|video|tool] [--model ID] [--operation KEY].');
     const category = str(options, 'category'),
       model = str(options, 'model'),
       operation = str(options, 'operation');
@@ -520,51 +510,6 @@ export async function runCli(
     const out = resolve(required(options, 'out'));
     await c.downloadVideo(identifier(action), out);
     emit({ id: action, path: out });
-    return;
-  }
-  if (command === 'runs') {
-    if (action === 'pending') emit(await c.getPendingPolishBilling());
-    else if (action === 'get') emit(await c.getPolishRun(identifier(third)));
-    else if (action === 'wait')
-      emit({ run: waited(await c.waitForPolishRun(identifier(third), waitOptions(options))) });
-    else if (action === 'cancel') emit(await c.cancelPolishRun(identifier(third)));
-    else if (action === 'events') {
-      const snapshots = [];
-      for await (const run of c.polishRunEvents(identifier(third), {
-        signal: AbortSignal.timeout(waitOptions(options).timeoutMs),
-      })) {
-        snapshots.push(run);
-        if (
-          ['completed', 'failed', 'cancelled', 'expired', 'generated'].includes(run.status) ||
-          ['awaiting_payment', 'receipt_pending'].includes(run.billingStatus)
-        )
-          break;
-      }
-      emit({ runs: snapshots });
-    } else throw new CliError('Unknown runs action. Run --help.');
-    return;
-  }
-  if (command === 'polish') {
-    if (action === 'allowance') {
-      emit(await c.getPolishAllowance());
-      return;
-    }
-    const input = await body(options);
-    if (action === 'quote') emit(await c.quotePolish(input as unknown as PolishDraft));
-    else if (action === 'create') {
-      input.requestId = str(options, 'request-id') ?? input.requestId;
-      mustField(input, 'requestId', 'request-id');
-      const { run } = await c.polishPrompt(input as unknown as PolishRequest);
-      emit({
-        run: options.wait
-          ? waited(
-              await submitted(run.id, 'runs get', () =>
-                c.waitForPolishRun(run.id, waitOptions(options)),
-              ),
-            )
-          : run,
-      });
-    } else throw new CliError('Unknown polish action. Run --help.');
     return;
   }
   if (command === 'images') {
@@ -829,6 +774,7 @@ export async function runCli(
       mustField(input, 'prompt');
     const out = str(options, 'out');
     if (action === 'image') {
+      if (options['expected-free-image']) input.expected_free_image = true;
       const idempotencyKey = str(options, 'request-id') ?? randomUUID();
       const result = await c
         .generateImage(input as unknown as ImageRequest, { idempotencyKey })

@@ -305,18 +305,6 @@ it('returns the existing video task and an attention status after an uncertain s
   assert.deepEqual(paths, ['/v1/videos', '/v1/videos/existing']);
 });
 
-it('separates a polished draft with pending billing from a completed result', async () => {
-  intercept((path) => {
-    assert.equal(path, '/v1/polish/runs/draft');
-    return Response.json({
-      run: { id: 'draft', status: 'generated', billingStatus: 'receipt_pending' },
-    });
-  });
-  const result = await command('runs', 'wait', 'draft');
-  assert.equal(result.run.status, 'generated');
-  assert.equal(process.exitCode, 2);
-});
-
 it('forwards confirmed workflow costs, waits by GET and preserves a partial result', async () => {
   const approved = { graphHash: 'a'.repeat(64), maximumCredits: 4, requestId: 'approved-1' };
   const methods: string[] = [];
