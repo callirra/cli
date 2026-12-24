@@ -32,6 +32,7 @@ Media generation:
   gen image <prompt> --model <id> [--operation t2i] [--out image.png] [--request-id key]
   gen video <prompt> --model <id> [--duration 8] [--wait] [--out video.mp4]
   Use --parameters '<JSON object>' to pass operation parameters with --model.
+  Use models --model ID --operation KEY to check version limits and reference counts.
   Use --expected-free-image on gen image to require a daily free task.
   Image references: --image-input URL, --reference URL,... or --image-asset-ids ID,...
   Video references: --frame-image, --input-images, --input-videos, --audio-input

@@ -6,6 +6,8 @@ Check `GET /v1/models` for the models and operations enabled on your account. Th
 
 Use the model ID as `model`, an operation key as `operation` and its options under `parameters`. For a tool, use the indicated image or video endpoint. Upload your own references before quoting. Submit the same JSON after checking the quote.
 
+Use `params.version.maxPromptByValue` for the selected version when present. Midjourney 8.1 and 8.2 accept 1,024 characters. A single Midjourney request returns four images. Use `i2i` for one to sixteen ordered references on both GPT Image 2.6 variants.
+
 ## Images (26)
 
 | Model | ID | Operations | Endpoint |

@@ -69,7 +69,7 @@ The flag sets `"expected_free_image": true` at the top level. A quote does not r
 
 ### Compare five-second text shots
 
-Choose one of the 183 operations in the bundled catalog. These five models require an active [Starter plan or higher](https://callirra.com/pricing). Each example uses one 16:9 video, the default sound setting and no references.
+Choose one of the 183 operations in the bundled catalog. All active image and video models accept your available credits, including the daily free allowance of 15 credits (up to 18 on signup day). Review the quote for your selected settings. Each example uses one 16:9 video, the default sound setting and no references.
 
 | Model | API ID | Available duration | Requested size | Example credits |
 | --- | --- | --- | --- | ---: |
@@ -104,6 +104,8 @@ Without `--wait`, video creation returns a `job.id`. Use `task <id>` to inspect 
 To combine completed clips, run `callirra storyboard compose JOB_A JOB_B --out joined.mp4`. Supply 2–6 distinct video job IDs from your own account. The server determines the final order. Check the resulting video before sharing.
 
 ### Options and references
+
+For Midjourney, inspect `callirra models --model midjourney --operation t2i`. Versions 8.1 and 8.2 allow 1,024 characters. Read all four images in `data` from a single task. GPT Image 2.6 Flare and Sunburst use `i2i` for 1–16 images. Pass them in order in one `parameters.image_urls` array or one top-level `image_asset_ids` array.
 
 Use `--body-file` for the full API request or `--body` for an inline JSON object. You can also use a positional prompt, `--model`, `--operation` and `--parameters`.
 

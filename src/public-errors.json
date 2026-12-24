@@ -7,7 +7,7 @@
     "account_suspended": "This account is suspended. Contact support for help.",
     "forbidden": "You do not have access to this resource.",
     "model_not_found": "The model ID was not found. Choose a model ID from GET /v1/models.",
-    "model_gated": "This model requires an active Starter or higher subscription. Choose an available model from GET /v1/models.",
+    "model_gated": "This model is unavailable. Choose a model from GET /v1/models.",
     "not_found": "The requested resource was not found. Check the path and ID.",
     "not_ready": "The requested output is not ready. Check the job status and try again later.",
     "not_cancellable": "This job can no longer be cancelled.",

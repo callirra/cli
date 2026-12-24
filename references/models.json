@@ -996,6 +996,7 @@
       "category": "image",
       "owned_by": "callirra",
       "object": "model",
+      "outputsPerJob": 4,
       "operations": [
         {
           "key": "t2i",
@@ -1025,7 +1026,11 @@
                 "8.1",
                 "8.2"
               ],
-              "default": "6.1"
+              "default": "6.1",
+              "maxPromptByValue": {
+                "8.1": 1024,
+                "8.2": 1024
+              }
             }
           },
           "inputBounds": {
@@ -2954,12 +2959,12 @@
               "type": "urls",
               "maxItems": 1,
               "mediaKind": "video",
+              "minPixels": 407696,
+              "maxPixels": 8847360,
               "inputMode": "video-to-video",
               "required": true,
               "minSeconds": 4,
-              "maxSeconds": 30,
-              "minPixels": 407696,
-              "maxPixels": 8847360
+              "maxSeconds": 30
             },
             "image_urls": {
               "type": "urls",
@@ -3020,10 +3025,10 @@
               "type": "urls",
               "maxItems": 1,
               "mediaKind": "video",
-              "inputMode": "video-to-video",
-              "required": true,
               "minPixels": 407696,
-              "maxPixels": 8847360
+              "maxPixels": 8847360,
+              "inputMode": "video-to-video",
+              "required": true
             },
             "image_urls": {
               "type": "urls",
@@ -3153,10 +3158,10 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
-              "maxItems": 10,
-              "required": true,
               "minPixels": 407696,
-              "maxPixels": 8847360
+              "maxPixels": 8847360,
+              "maxItems": 10,
+              "required": true
             },
             "image_urls": {
               "type": "urls",
@@ -3799,6 +3804,7 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
+              "maxTotalSeconds": 30,
               "maxItems": 5,
               "required": true
             },
@@ -3916,6 +3922,7 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
+              "maxTotalSeconds": 30,
               "maxItems": 5,
               "required": true
             },
@@ -4019,6 +4026,7 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
+              "maxTotalSeconds": 30,
               "maxItems": 5,
               "required": true
             },
@@ -5016,6 +5024,7 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
+              "maxTotalSeconds": 30,
               "maxItems": 5,
               "required": true
             },
@@ -5133,6 +5142,7 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
+              "maxTotalSeconds": 30,
               "maxItems": 5,
               "required": true
             },
@@ -5236,6 +5246,7 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
+              "maxTotalSeconds": 30,
               "maxItems": 5,
               "required": true
             },
@@ -9063,12 +9074,12 @@
               "type": "urls",
               "maxItems": 1,
               "mediaKind": "video",
+              "minPixels": 407696,
+              "maxPixels": 8847360,
               "inputMode": "video-to-video",
               "required": true,
               "minSeconds": 4,
-              "maxSeconds": 30,
-              "minPixels": 407696,
-              "maxPixels": 8847360
+              "maxSeconds": 30
             },
             "image_urls": {
               "type": "urls",
@@ -9128,10 +9139,10 @@
               "type": "urls",
               "maxItems": 1,
               "mediaKind": "video",
-              "inputMode": "video-to-video",
-              "required": true,
               "minPixels": 407696,
-              "maxPixels": 8847360
+              "maxPixels": 8847360,
+              "inputMode": "video-to-video",
+              "required": true
             },
             "image_urls": {
               "type": "urls",
@@ -9260,10 +9271,10 @@
               "type": "urls",
               "mediaKind": "video",
               "inputMode": "video-to-video",
-              "maxItems": 5,
-              "required": true,
               "minPixels": 407696,
-              "maxPixels": 8847360
+              "maxPixels": 8847360,
+              "maxItems": 5,
+              "required": true
             },
             "image_urls": {
               "type": "urls",

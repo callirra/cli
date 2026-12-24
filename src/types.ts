@@ -20,6 +20,7 @@ export interface MediaReference {
   collection_id?: string | null;
 }
 export interface ModelView {
+  outputsPerJob?: number;
   category?: 'image' | 'video' | 'tool';
   toolMedia?: 'video' | 'image';
   primary?: string;
