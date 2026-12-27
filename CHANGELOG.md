@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3
+
+- Free accounts can use all active image and video models with up to 18 credits on signup day and 15 daily thereafter. Credits reset at 00:00 UTC without rollover.
+- Use `callirra models --model ID --operation KEY` to check version-specific prompt limits, ordered image references and the number of outputs per job.
+- Model availability errors now direct users to the live catalog.
+
 ## 0.5.2
 
 - Discover 26 image models, 39 video models and 8 media tools across 183 operations, including Kling 4.5 Preview, PixVerse V7 and MAGI-2.

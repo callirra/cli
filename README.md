@@ -69,7 +69,11 @@ The flag sets `"expected_free_image": true` at the top level. A quote does not r
 
 ### Compare five-second text shots
 
-Choose one of the 183 operations in the bundled catalog. All active image and video models accept your available credits, including the daily free allowance of 15 credits (up to 18 on signup day). Review the quote for your selected settings. Each example uses one 16:9 video, the default sound setting and no references.
+**Free accounts get up to 18 credits on signup day, then 15 every day.** The website and API draw from the same free credits. Unused credits expire at 00:00 UTC. All active image and video models accept credits without a paid subscription.
+
+A [five-second PixVerse V7 video at 720p and a 1K Nano Banana 3 cover](https://callirra.com/tutorials/free-ai-video-and-images) use 14 + 1 credits. Paid plans also include daily image tasks. The `expected_free_image` guard applies only to those tasks.
+
+The offline catalog includes 183 operations. Check the live catalog and quote for your settings. Each example below uses one 16:9 video, the default sound setting and no references.
 
 | Model | API ID | Available duration | Requested size | Example credits |
 | --- | --- | --- | --- | ---: |
