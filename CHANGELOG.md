@@ -2,7 +2,7 @@
 
 ## 0.5.3
 
-- Free accounts can use all active image and video models with up to 18 credits on signup day and 15 daily thereafter. Credits reset at 00:00 UTC without rollover.
+- Documented the free allowance at release. For the 2027 rules, see [weekly credits and model access](https://callirra.com/tutorials/free-ai-video-and-images).
 - Use `callirra models --model ID --operation KEY` to check version-specific prompt limits, ordered image references and the number of outputs per job.
 - Model availability errors now direct users to the live catalog.
 

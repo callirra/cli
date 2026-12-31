@@ -69,11 +69,11 @@ The flag sets `"expected_free_image": true` at the top level. A quote does not r
 
 ### Compare five-second text shots
 
-**Free accounts get up to 18 credits on signup day, then 15 every day.** The website and API draw from the same free credits. Unused credits expire at 00:00 UTC. All active image and video models accept credits without a paid subscription.
+**January 2027.** The bundled catalog describes 186 operations. Check `callirra models` and request a quote before spending credits. The examples below use 16:9, the default sound setting and no references.
 
-A [five-second PixVerse V7 video at 720p and a 1K Nano Banana 3 cover](https://callirra.com/tutorials/free-ai-video-and-images) use 14 + 1 credits. Paid plans also include daily image tasks. The `expected_free_image` guard applies only to those tasks.
+Free accounts get up to 18 credits in the signup week, then 15 per week. Unused free credits expire on Monday at 00:00 UTC. A [five-second silent PixVerse V6 video at 720p and a 1K Nano Banana 3 cover](https://callirra.com/tutorials/free-ai-video-and-images) use 8 + 1 credits. Subscribers have a separate daily image allowance.
 
-The offline catalog includes 183 operations. Check the live catalog and quote for your settings. Each example below uses one 16:9 video, the default sound setting and no references.
+An active subscription or a previous successful payment unlocks Seedance 2.5, Seedance 2.5 Flash, MAGI-2, PixVerse V7, Kling 4.5 Preview and Vidu Q4 Preview. New images and videos carry a Callirra watermark unless the subscription is active at submission. This applies to API downloads too.
 
 | Model | API ID | Available duration | Requested size | Example credits |
 | --- | --- | --- | --- | ---: |
@@ -179,6 +179,7 @@ Use `workflows list|get|update|delete` for projects, `runs|status|wait|cancel` f
 Commands write a single JSON value to stdout, except help and version. `--json` selects compact output. Keep responses private because they may contain prompts and signed URLs.
 
 * Quotes, workflow amounts, image `credits_consumed` and job `creditsConsumed` use credits directly.
+* `callirra balance` includes any spendable rollover credits in `available`. On Max, Max-L, Max-XL and Max-XXL, unused monthly credits roll over for one additional billing month. Callirra spends the plan credits that expire soonest first. If your subscription ends, you can still use those credits until their original expiry.
 * An active subscription includes daily image tasks. Check `daily_free_images.remaining` in the balance or image quote. A free quote has `uses_daily_free_image: true` and `credits: 0`. Confirm the current quote before each submission.
 * Divide balance `credits` and `available`, usage `cost_credits` and video `credits_reserved` by 100. A reservation can differ from the final charge.
 * `--timeout` bounds waits in seconds (default 900, maximum 3600). `--interval` sets polling seconds (default 2). A wait preserves the final job or run in stdout. Exit 1 signals failure, cancellation or expiry. Exit 2 signals a state requiring attention, such as pending payment, a partial workflow or an uncertain submission.

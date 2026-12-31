@@ -64,8 +64,8 @@ Use `params.version.maxPromptByValue` for the selected version when present. Mid
 | Fluxon 2.0 | `fluxon-2.0` | `t2v`, `r2v`, `f2v` | video |
 | Fluxon 3.0 | `fluxon-3.0` | `t2v`, `r2v`, `i2v` | video |
 | HappyHorse 1.1 | `happyhorse-1.1` | `t2v`, `r2v` | video |
-| HappyWan | `happywan` | `t2v`, `r2v`, `f2v` | video |
-| HappyWan Prime | `happywan-prime` | `t2v`, `r2v`, `f2v` | video |
+| HappyWan | `happywan` | `t2v`, `r2v`, `f2v`, `v2v` | video |
+| HappyWan Prime | `happywan-prime` | `t2v`, `r2v`, `f2v`, `v2v` | video |
 | Kling 2.5 Turbo | `kling-2.5-pro` | `t2v`, `i2v` | video |
 | Kling 2.6 | `kling-2.6` | `t2v`, `i2v` | video |
 | Kling 3.0 Turbo | `kling-3.0-turbo` | `t2v`, `i2v` | video |
@@ -81,7 +81,7 @@ Use `params.version.maxPromptByValue` for the selected version when present. Mid
 | Wan 2.6 | `wan-2.6` | `t2v`, `i2v` | video |
 | Kling 4.5 Preview | `kling-4.5-preview` | `t2v`, `f2v` | video |
 | PixVerse V7 | `pixverse-v7` | `t2v`, `r2v`, `i2v` | video |
-| MAGI-2 | `magi-2` | `t2v`, `r2v`, `f2v` | video |
+| MAGI-2 | `magi-2` | `t2v`, `r2v`, `f2v`, `v2v` | video |
 
 ## Media tools (8)
 
